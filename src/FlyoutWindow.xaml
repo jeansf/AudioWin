@@ -1,0 +1,231 @@
+﻿<Window x:Class="AudioWin.FlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AudioWin"
+        Width="420" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <!-- uma linha da fila de prioridade -->
+        <DataTemplate x:Key="DeviceRowTemplate">
+            <Border x:Name="RowBg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                    CornerRadius="10" Margin="5,2" Padding="8,7,8,7" Cursor="Hand">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- número da prioridade (vira "alça" de arrastar ao passar o mouse) -->
+                    <Border x:Name="RankBox" Width="22" Height="22" CornerRadius="11" Background="#FF2F2F34" VerticalAlignment="Center"
+                            ToolTip="Arraste para mudar a prioridade">
+                        <Grid>
+                            <TextBlock x:Name="RankText" Text="{Binding RankText}" Foreground="#FFB0B0B6" FontSize="11.5" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="Grip" Text="&#xE700;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+
+                    <!-- ícone do dispositivo -->
+                    <Border x:Name="IconBox" Grid.Column="1" Width="38" Height="38" CornerRadius="11" Background="#FF2F2F34"
+                            Margin="10,0,12,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="IconGlyph" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="18"
+                                   Foreground="#FFD2D2D7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel x:Name="TextPart" Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" Foreground="White" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Subtitle}" Foreground="#FF8E8E93" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                    </StackPanel>
+
+                    <!-- padrão do Windows (escutar / gravar) e padrão de comunicação (voz) -->
+                    <Button x:Name="DefBtn" Grid.Column="3" Style="{StaticResource RoleBtn}" Margin="8,0,0,0"
+                            Content="{Binding DefaultGlyph}" Tag="{Binding Id}" IsEnabled="{Binding IsActive}"
+                            ToolTip="{Binding DefaultTip}" Click="DefBtn_Click" />
+                    <Button x:Name="CommBtn" Grid.Column="4" Style="{StaticResource RoleBtn}"
+                            Content="&#xE717;" Tag="{Binding Id}" IsEnabled="{Binding IsActive}"
+                            ToolTip="{Binding CommTip}" Click="CommBtn_Click" />
+
+                    <Button x:Name="MoreBtn" Grid.Column="5" Style="{StaticResource MiniIconBtn}" Content="&#xE712;" FontSize="13"
+                            Tag="{Binding Id}" Click="More_Click" ToolTip="Mais opções" Margin="2,0,0,0" Visibility="Hidden" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="RowBg" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="RowBg" Property="Background" Value="#FF2B2B30" />
+                    <Setter TargetName="MoreBtn" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="RankText" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Grip" Property="Visibility" Value="Visible" />
+                </Trigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="RankBox" Property="Background" Value="#FF3A3A40" />
+                    <Setter TargetName="RankText" Property="Foreground" Value="White" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                    <Setter TargetName="TextPart" Property="Opacity" Value="0.5" />
+                    <Setter TargetName="IconBox" Property="Opacity" Value="0.5" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsIgnored}" Value="True">
+                    <Setter TargetName="RankBox" Property="Background" Value="Transparent" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                    <Setter TargetName="DefBtn" Property="Background" Value="{StaticResource Accent}" />
+                    <Setter TargetName="DefBtn" Property="Foreground" Value="White" />
+                    <Setter TargetName="IconBox" Property="Background" Value="{StaticResource BrandGradient}" />
+                    <Setter TargetName="IconGlyph" Property="Foreground" Value="White" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCommunications}" Value="True">
+                    <Setter TargetName="CommBtn" Property="Background" Value="#FF30B456" />
+                    <Setter TargetName="CommBtn" Property="Foreground" Value="White" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="RowBg" Property="Background" Value="#FF2B2B30" />
+                    <Setter TargetName="RowBg" Property="BorderBrush" Value="#FF3D3D44" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                    <Setter TargetName="RowBg" Property="Background" Value="#FF35353B" />
+                    <Setter TargetName="RowBg" Property="BorderBrush" Value="{StaticResource Accent}" />
+                    <Setter TargetName="RowBg" Property="Cursor" Value="SizeNS" />
+                    <Setter TargetName="RankText" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Grip" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="RowBg" Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.5" />
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border x:Name="Root" Margin="14" CornerRadius="16" Background="#FF1A1A1C" BorderBrush="#FF2E2E33" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.55" />
+        </Border.Effect>
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="Slide" />
+        </Border.RenderTransform>
+
+        <StackPanel Margin="16,16,16,14">
+
+            <!-- cabeçalho -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource BrandGradient}">
+                    <TextBlock Text="&#xE7F6;" FontFamily="{StaticResource IconFont}" FontSize="18" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,1,0,0" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="AudioWin" Foreground="White" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="Dispositivos de áudio" Foreground="#FF8E8E93" FontSize="12" />
+                </StackPanel>
+                <Button x:Name="OptionsBtn" Grid.Column="2" Style="{StaticResource IconBtn}" Content="&#xE713;" Click="Options_Click" ToolTip="Opções" />
+            </Grid>
+
+            <!-- Saída / Entrada -->
+            <Border Style="{StaticResource SegmentBox}" Margin="0,14,0,0">
+                <UniformGrid Columns="2">
+                    <RadioButton x:Name="TabOut" Style="{StaticResource Segment}" GroupName="fluxo" IsChecked="True" Checked="Tab_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F5;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,1,8,0" />
+                            <TextBlock Text="Saída" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="TabIn" Style="{StaticResource Segment}" GroupName="fluxo" Checked="Tab_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE720;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,1,8,0" />
+                            <TextBlock Text="Entrada" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+            </Border>
+
+            <!-- volume do dispositivo selecionado -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="12,12,14,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="MuteBtn" Style="{StaticResource IconBtn}" Width="38" Height="38" FontSize="16"
+                            Content="&#xE767;" Click="Mute_Click" ToolTip="Silenciar" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <Grid>
+                            <TextBlock x:Name="CurrentName" Foreground="White" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,0,44,0" />
+                            <TextBlock x:Name="VolumeText" Foreground="#FFD2D2D7" FontSize="12.5" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Slider x:Name="Volume" Style="{StaticResource Slider}" Minimum="0" Maximum="100" TickFrequency="1"
+                                SmallChange="2" LargeChange="10" ValueChanged="Volume_ValueChanged" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- fila de prioridade -->
+            <Grid Margin="6,18,0,6">
+                <TextBlock Text="ORDEM DE PRIORIDADE" Style="{StaticResource SectionTitle}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock x:Name="LegendDefGlyph" Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="#FF6E6E73" VerticalAlignment="Center" />
+                    <TextBlock Text="Padrão" Foreground="#FF6E6E73" FontSize="11" VerticalAlignment="Center" Margin="4,0,10,0" />
+                    <TextBlock Text="&#xE717;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="#FF6E6E73" VerticalAlignment="Center" />
+                    <TextBlock Text="Voz" Foreground="#FF6E6E73" FontSize="11" VerticalAlignment="Center" Margin="4,0,6,0" />
+                    <Button x:Name="ManageBtn" Style="{StaticResource LinkBtn}" Click="Manage_Click"
+                            ToolTip="Escolher quais dispositivos do Windows entram na lista">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="0,1,6,0" />
+                            <TextBlock Text="Gerenciar" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Border Style="{StaticResource Card}" Padding="0,4">
+                <Grid>
+                    <ScrollViewer x:Name="ListScroll" MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="List" ItemTemplate="{StaticResource DeviceRowTemplate}" Background="Transparent"
+                                      PreviewMouseLeftButtonDown="List_PreviewMouseLeftButtonDown"
+                                      PreviewMouseMove="List_PreviewMouseMove"
+                                      PreviewMouseLeftButtonUp="List_PreviewMouseLeftButtonUp"
+                                      LostMouseCapture="List_LostMouseCapture" />
+                    </ScrollViewer>
+                    <StackPanel x:Name="EmptyPanel" Margin="20,22" Visibility="Collapsed">
+                        <TextBlock Text="&#xE7F6;" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="#FF48484E" HorizontalAlignment="Center" />
+                        <TextBlock Text="Nenhum dispositivo na lista" Foreground="White" FontSize="13.5" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                        <TextBlock Text="Escolha os fones e caixas que o AudioWin deve controlar." Foreground="#FF8E8E93" FontSize="12"
+                                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,3,0,12" />
+                        <Button Style="{StaticResource PrimaryBtn}" Content="Escolher dispositivos" HorizontalAlignment="Center" Click="Manage_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- troca automática -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <Grid Margin="16,12,14,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock x:Name="AutoTitle" Text="Troca automática" Style="{StaticResource RowTitle}" FontSize="13.5" />
+                        <TextBlock x:Name="AutoDesc" Style="{StaticResource RowDesc}"
+                                   Text="Ao conectar um dispositivo com prioridade maior que o atual, ele vira o padrão." />
+                    </StackPanel>
+                    <CheckBox x:Name="AutoSwitch" Grid.Column="1" Style="{StaticResource Switch}" Click="Auto_Click" />
+                </Grid>
+            </Border>
+
+            <TextBlock Foreground="#FF6E6E73" FontSize="11.5" Margin="6,10,0,0" TextWrapping="Wrap"
+                       Text="Arraste para mudar a ordem. Um clique ajusta o volume; dois cliques tornam o dispositivo padrão de áudio e de voz." />
+        </StackPanel>
+    </Border>
+</Window>
