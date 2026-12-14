@@ -31,6 +31,9 @@ namespace AudioWin
             autoIn.Click += (_, _) => _audio.SetAuto(EDataFlow.Capture, !_audio.GetAuto(EDataFlow.Capture));
             var startup = new WinForms.ToolStripMenuItem("Iniciar com o Windows");
             startup.Click += (_, _) => AutoStart.Set(!AutoStart.IsEnabled());
+            var autoUpdate = new WinForms.ToolStripMenuItem("Atualizar automaticamente");
+            autoUpdate.Click += (_, _) => _app.ToggleAutoUpdate();
+            var version = new WinForms.ToolStripMenuItem("AudioWin  v" + Updater.CurrentText) { Enabled = false };
 
             var open = new WinForms.ToolStripMenuItem("Abrir", null, (_, _) => _app.ShowFlyout());
             open.Font = new Drawing.Font(menu.Font, Drawing.FontStyle.Bold);
@@ -45,6 +48,8 @@ namespace AudioWin
                 autoOut,
                 autoIn,
                 startup,
+                autoUpdate,
+                new WinForms.ToolStripMenuItem("Procurar atualizações", null, (_, _) => _app.CheckForUpdates()),
                 new WinForms.ToolStripSeparator(),
                 new WinForms.ToolStripMenuItem("Configurações de som do Windows…", null, (_, _) => Native.OpenUri("ms-settings:sound")),
                 new WinForms.ToolStripMenuItem("Painel de som clássico…", null, (_, _) => Native.Run("control.exe", "mmsys.cpl")),
@@ -58,11 +63,13 @@ namespace AudioWin
                 autoOut.Checked = _audio.GetAuto(EDataFlow.Render);
                 autoIn.Checked = _audio.GetAuto(EDataFlow.Capture);
                 startup.Checked = AutoStart.IsEnabled();
+                autoUpdate.Checked = _audio.Settings.AutoUpdate;
 
                 menu.SuspendLayout();
                 menu.Items.Clear();
                 foreach (var old in dynamicItems) old.Dispose();
                 dynamicItems.Clear();
+                menu.Items.Add(version); // versão instalada no topo
                 try
                 {
                     AddDevices(menu, dynamicItems, EDataFlow.Render, "SAÍDA");

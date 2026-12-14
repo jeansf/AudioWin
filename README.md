@@ -24,12 +24,22 @@ Exemplo com 3 fones na ordem 1, 2, 3: usando os alto-falantes, ligar o fone 2 tr
 | Troca automática também muda a voz | Ligado: a troca automática mexe no padrão e na comunicação. Desligado: só no padrão; a voz fica onde você deixou. |
 | Avisar quando trocar sozinho | Mostra o aviso no canto da tela. |
 | Iniciar com o Windows | Liga/desliga o início automático (ligado na primeira execução). |
+| Atualizar automaticamente | Procura versão nova no GitHub e instala sozinho (veja abaixo). Ligado por padrão. |
+| Procurar atualizações | Verifica na hora. |
 
 Configuração em `%AppData%\AudioWin\config.json`; erros em `%AppData%\AudioWin\log.txt`.
 
 ## Instalar
 
 Baixe o `AudioWin-x.y.z-x64.msi` da [última Release](https://github.com/jeansf/AudioWin/releases/latest) e abra. Instala só para o seu usuário (sem pedir administrador), cria o atalho no menu Iniciar, liga o início com o Windows e abre o app. Não precisa instalar o .NET.
+
+### Atualização automática
+
+Uns 20 segundos depois de abrir, e depois a cada 6 horas, o AudioWin consulta a última [Release](https://github.com/jeansf/AudioWin/releases) no GitHub. Se houver versão nova, ele avisa no canto da tela, baixa o MSI, confere o tamanho e o SHA-256 informados pelo GitHub e instala em silêncio. O app fecha e reabre já atualizado, sem pedir nada.
+
+- Para checar na hora: menu da bandeja (ou engrenagem) › **Procurar atualizações**. A versão instalada aparece no topo do menu da bandeja.
+- Para desligar: menu da bandeja (ou engrenagem) › **Atualizar automaticamente** (opção `atualizarAutomaticamente` no `config.json`).
+- Só a cópia instalada pelo MSI se atualiza. Quem roda o AudioWin compilado na própria máquina (`dist\`) só recebe o aviso de que há versão nova.
 
 ## Compilar
 

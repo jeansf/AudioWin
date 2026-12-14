@@ -28,6 +28,8 @@ namespace AudioWin
         /// <summary>Ao trocar (clique ou automático), também vira o dispositivo de comunicação (voz).</summary>
         [JsonPropertyName("trocarVozJunto")] public bool AlsoCommunications { get; set; } = true;
         [JsonPropertyName("avisoAoTrocar")] public bool ShowToast { get; set; } = true;
+        /// <summary>Ao abrir (e a cada 6 h) procura versão nova no GitHub e instala sozinho (só na cópia instalada pelo MSI).</summary>
+        [JsonPropertyName("atualizarAutomaticamente")] public bool AutoUpdate { get; set; } = true;
 
         static readonly JsonSerializerOptions Json = new()
         {

@@ -437,6 +437,17 @@ namespace AudioWin
             startup.IsChecked = AutoStart.IsEnabled();
             menu.Items.Add(startup);
 
+            var update = Item("Atualizar automaticamente", "", () => _app.ToggleAutoUpdate(), true);
+            update.IsChecked = s.AutoUpdate;
+            update.ToolTip = "Ao abrir e a cada 6 horas, procura uma versão nova no GitHub e instala sozinho. Versão atual: "
+                + Updater.CurrentText + (Updater.IsInstalledCopy ? "." : " (cópia de desenvolvimento: não se atualiza).");
+            menu.Items.Add(update);
+            menu.Items.Add(Item("Procurar atualizações", "", () =>
+            {
+                HideAnimated();
+                _app.CheckForUpdates();
+            }, true));
+
             menu.Items.Add(new Separator());
             menu.Items.Add(Item("Gerenciar dispositivos…", "", () =>
             {

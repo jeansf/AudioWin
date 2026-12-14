@@ -48,9 +48,12 @@ Start-Process ".\dist\AudioWin.exe" -ArgumentList "--abrir"
 | `TrayIcon.cs` | Ícone e menu escuro da bandeja. Clique = abre/fecha o painel. |
 | `Theme.xaml` | Tema escuro (mesma paleta do NotchyWin) + estilos de `ContextMenu`/`MenuItem`/`ToolTip`. |
 | `Native.cs` | Janela de ferramenta (fora do Alt+Tab), abrir URI/programa, `AutoStart` (HKCU\...\Run). |
+| `Updater.cs` | Atualização automática pelo GitHub (mesmo código do NotchyWin, SecurityWin e IntercomWin; só mudam `AppName` e o namespace): 20 s após abrir e a cada 6 h lê `releases/latest` de `jeansf/AudioWin`, compara com a versão do exe (`-p:Version`), baixa o `.msi` para `%TEMP%\AudioWin-update`, confere tamanho e `digest` SHA-256, grava a marca `%TEMP%\AudioWin-atualizado.txt`, roda `msiexec /i … /qn` e chama `App.Quit()` (o MSI reabre o app; `TakeUpdatedMarker` mostra "atualizado"). Só atualiza a cópia instalada (`HKCU\Software\AudioWin\InstallPath`, gravado pelo MSI). Opção `atualizarAutomaticamente` (`Settings.AutoUpdate`); "Atualizar automaticamente" e "Procurar atualizações" no menu da bandeja e na engrenagem; versão no topo do menu da bandeja. Avisos pelo `ToastWindow` (`App.Notify`). Não renomeie o repositório nem tire o `.msi` das Releases: versões instaladas dependem disso. |
 
 ## Histórico
 
 - 2026-12-12: versão inicial.
 - 2026-12-12: lista só com dispositivos gerenciados (janela Gerenciar com filtros); arrastar no lugar das setas; clique seleciona o volume; botões separados de padrão e comunicação por linha; painel não cresce mais para fora da tela. `--captura` aceita `entrada`, `gerenciar`, `gerenciar-entrada` e lê a config real só para leitura.
 - 2026-12-12: dois cliques na linha = padrão de áudio e de voz; menu da bandeja lista os dispositivos gerenciados (Saída/Entrada, clique = áudio e voz); dica (tooltip) com fonte fixa (herdava a fonte de ícones e mostrava quadrados). Projeto renomeado de Sintonia para AudioWin; instalador MSI e GitHub Actions.
+- 2026-12-14: atualização automática pelas Releases do GitHub (`Updater.cs`, opção `atualizarAutomaticamente`, "Procurar atualizações", versão no topo do menu da bandeja).
+- 2026-12-14: histórico do git reescrito (force push): o "Initial commit" passou a usar o e-mail noreply (não o Gmail) e o caminho `C:\Users\jeanf\` virou `%USERPROFILE%\` no CLAUDE.md. Backup do histórico antigo em `Downloads\_backup-git\AudioWin-antes-limpeza.bundle`. Commite com o e-mail noreply.

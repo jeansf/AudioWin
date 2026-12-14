@@ -69,6 +69,7 @@ namespace AudioWin
         public const string Volume = "";
         public const string Mute = "";
         public const string Phone = "";
+        public const string Update = ""; // Download (avisos do atualizador)
 
         public static string ForDevice(int formFactor, EDataFlow flow) => formFactor switch
         {

@@ -17,6 +17,7 @@ namespace AudioWin
         TrayIcon? _tray;
         FlyoutWindow? _flyout;
         ToastWindow? _toast;
+        Updater? _updater;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -66,6 +67,11 @@ namespace AudioWin
             _audio.AutoSwitched += OnAutoSwitched;
             _tray = new TrayIcon(this, _audio);
             ListenForSecondInstance();
+
+            var audio = _audio;
+            _updater = new Updater(() => audio.Settings.AutoUpdate, Notify, Quit);
+            _updater.Start();
+            if (Updater.TakeUpdatedMarker(out _)) Notify("AudioWin atualizado", "Versão " + Updater.CurrentText + " instalada.");
 
             if (firstRun)
             {
@@ -150,20 +156,41 @@ namespace AudioWin
             ShowFlyout();
         }
 
+        ToastWindow Toast
+        {
+            get
+            {
+                if (_toast == null)
+                {
+                    _toast = new ToastWindow();
+                    _toast.Clicked += ShowFlyout;
+                }
+                return _toast;
+            }
+        }
+
+        /// <summary>Aviso do próprio app no canto da tela (usado pelo atualizador).</summary>
+        public void Notify(string title, string body) => Toast.ShowMessage(Glyphs.Update, title, body);
+
+        public void CheckForUpdates() => _ = _updater?.CheckAsync(manual: true);
+
+        /// <summary>Liga/desliga a atualização automática (opção salva no config.json).</summary>
+        public void ToggleAutoUpdate()
+        {
+            if (_audio == null) return;
+            _audio.Settings.AutoUpdate = !_audio.Settings.AutoUpdate;
+            _audio.SaveSettings();
+        }
+
         void OnAutoSwitched(AudioDevice device, bool general, bool communications)
         {
             if (_flyout != null && _flyout.IsVisible) return; // o painel aberto já mostra a mudança
-            if (_toast == null)
-            {
-                _toast = new ToastWindow();
-                _toast.Clicked += ShowFlyout;
-            }
             bool capture = device.Flow == EDataFlow.Capture;
             string what = general
                 ? (capture ? "Agora é a entrada padrão" : "Agora é a saída padrão") + (communications ? " e de voz" : "")
                 : "Agora é o dispositivo de voz";
             string title = device.Detail.Length > 0 ? $"{device.Name} · {device.Detail}" : device.Name;
-            _toast.ShowMessage(Glyphs.ForDevice(device.FormFactor, device.Flow), title, what);
+            Toast.ShowMessage(Glyphs.ForDevice(device.FormFactor, device.Flow), title, what);
         }
 
         /// <summary>
