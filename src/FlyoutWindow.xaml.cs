@@ -132,7 +132,16 @@ namespace AudioWin
             double screenW = SystemParameters.PrimaryScreenWidth;
             bool atLeft = wa.Left > 0 && wa.Right >= screenW;
             Left = atLeft ? wa.Left : wa.Right - ActualWidth;
-            Top = TaskbarAtTop() ? wa.Top : wa.Bottom - ActualHeight;
+            double bottom = wa.Bottom;
+            if (!TaskbarAtTop())
+            {
+                // DockWin no canto de baixo (sempre por cima): sobe o painel para ficar acima dele.
+                // A margem transparente do painel pode ficar sobre a margem (sombra) da ilha do DockWin.
+                double s = VisualTreeHelper.GetDpi(this).DpiScaleX;
+                int? dockTop = Native.DockTopAt((int)(Left * s), (int)((Left + ActualWidth) * s), (int)Math.Round(wa.Bottom * s));
+                if (dockTop != null) bottom = Math.Min(bottom, dockTop.Value / s + Root.Margin.Bottom);
+            }
+            Top = TaskbarAtTop() ? wa.Top : bottom - ActualHeight;
             if (Top < wa.Top) Top = wa.Top;
         }
 

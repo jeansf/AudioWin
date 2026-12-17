@@ -35,6 +35,48 @@ namespace AudioWin
             try { SetForegroundWindow(hwnd); } catch { /* ignore */ }
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        struct RECT { public int Left, Top, Right, Bottom; }
+
+        delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc proc, IntPtr lParam);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hWnd);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+        /// <summary>
+        /// Topo (em pixels) da janela mais alta do DockWin que encosta na borda de baixo
+        /// (<paramref name="bottomPx"/>) dentro da faixa horizontal [<paramref name="leftPx"/>, <paramref name="rightPx"/>].
+        /// Com o DockWin ocultando a barra de tarefas, a área útil vai até o fim da tela e a ilha
+        /// dele (sempre por cima) cobriria o painel. null = nada no caminho.
+        /// </summary>
+        public static int? DockTopAt(int leftPx, int rightPx, int bottomPx)
+        {
+            try
+            {
+                var pids = new System.Collections.Generic.HashSet<uint>();
+                foreach (var p in Process.GetProcessesByName("DockWin"))
+                {
+                    pids.Add((uint)p.Id);
+                    p.Dispose();
+                }
+                if (pids.Count == 0) return null;
+
+                int? top = null;
+                EnumWindows((h, _) =>
+                {
+                    GetWindowThreadProcessId(h, out uint pid);
+                    if (!pids.Contains(pid) || !IsWindowVisible(h) || !GetWindowRect(h, out var r)) return true;
+                    bool overlaps = r.Right > leftPx && r.Left < rightPx;
+                    bool atBottom = r.Bottom >= bottomPx - 2 && r.Top < bottomPx;
+                    if (overlaps && atBottom && (top == null || r.Top < top)) top = r.Top;
+                    return true;
+                }, IntPtr.Zero);
+                return top;
+            }
+            catch (Exception ex) { Log.Error(ex); return null; }
+        }
+
         public static void OpenUri(string uri)
         {
             try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
